@@ -26,6 +26,7 @@ export const DEFAULT_SETTINGS = {
   globalEnabled: true,
   blockTrackers: true,
   blockPopups: true,
+  blockRedirects: true,
   blockVideoAds: true,
   blockBanners: true,
   blockSponsored: true,
@@ -54,7 +55,7 @@ export const DEFAULT_SETTINGS = {
     popups: {
       name: 'AdShield Pop-up & Redirect List',
       enabled: true,
-      ruleCount: 20,
+      ruleCount: 38,
       lastUpdated: null
     }
   }

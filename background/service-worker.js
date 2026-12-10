@@ -14,6 +14,127 @@ import {
 const PAUSE_CLEANUP_ALARM = 'adshield_pause_cleanup';
 const TAB_COUNTS_KEY = 'adshield_tab_counts';
 
+const KNOWN_POPUP_AD_DOMAINS = [
+  'popads.net',
+  'popcash.net',
+  'propellerads.com',
+  'monetag.com',
+  'alwingulla.com',
+  'propu.sh',
+  'adsterra.com',
+  'topcreativeformat.com',
+  'highperformanceformat.com',
+  'exoclick.com',
+  'realsrv.com',
+  'clickadu.com',
+  'hilltopads.net',
+  'adcash.com',
+  'clkrev.com',
+  'juicyads.com',
+  'trafficjunky.net',
+  'onclickalgo.com',
+  'richads.com',
+  'pushground.com',
+  'evadav.com',
+  'galaksion.com',
+  'ad-maven.com',
+  'admaven.com',
+  'popmyads.com',
+  'tsyndicate.com',
+  'tsyndicate.net',
+  'magsrv.com',
+  'onclasrv.com',
+  'oclasrv.com',
+  'dolohen.com',
+  'plugrush.com',
+  'ero-advertising.com',
+  'traffichunt.com',
+  'acscdn.com',
+  'adtng.com',
+  'doublepimp.com',
+  'betteradsystem.com'
+];
+
+const AD_REDIRECT_PARAMS = new Set([
+  'zoneid',
+  'zone_id',
+  'bannerid',
+  'campaignid',
+  'clickid',
+  'click_id',
+  'subid',
+  'sub_id',
+  'pubid',
+  'aff_id',
+  'offer_id',
+  'placement_id',
+  'ymid',
+  'ad_id',
+  'creative_id',
+  'popunder'
+]);
+
+// Tracks newly opened child tabs briefly so delayed redirects to ad domains can be caught
+const recentPopupCandidates = new Map();
+
+function isPopupOrAdRedirectUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string' || !/^https?:/i.test(rawUrl)) return false;
+  try {
+    const parsed = new URL(rawUrl);
+    const domain = normalizeDomain(parsed.hostname);
+    if (domain && isDomainMatched(domain, KNOWN_POPUP_AD_DOMAINS)) {
+      return true;
+    }
+    if (/\/(afu\.php|apu\.php|popunder|inpagepush|s2s\/|pop\.php|clk\.php)\b/i.test(parsed.pathname)) {
+      return true;
+    }
+    let paramHits = 0;
+    for (const key of parsed.searchParams.keys()) {
+      if (AD_REDIRECT_PARAMS.has(key.toLowerCase())) {
+        paramHits++;
+        if (paramHits >= 2) return true;
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
+async function handlePotentialPopupTab(tabId, candidateUrl, openerTabId) {
+  if (!tabId || !openerTabId || !isPopupOrAdRedirectUrl(candidateUrl)) return false;
+  try {
+    const [settings, openerTab] = await Promise.all([
+      getSettings(),
+      chrome.tabs.get(openerTabId).catch(() => null)
+    ]);
+    if (!settings.globalEnabled || (!settings.blockPopups && !settings.blockRedirects)) {
+      return false;
+    }
+    if (!openerTab?.url || !/^https?:/i.test(openerTab.url)) return false;
+
+    const openerStatus = getEffectiveSiteStatus(settings, openerTab.url);
+    if (!openerStatus.effectiveEnabled) return false;
+
+    const targetDomain = normalizeDomain(candidateUrl);
+    if (targetDomain && openerStatus.domain && targetDomain === openerStatus.domain) {
+      return false;
+    }
+
+    recentPopupCandidates.delete(tabId);
+    await chrome.tabs.remove(tabId).catch(() => {});
+    await chrome.tabs.update(openerTabId, { active: true }).catch(() => {});
+    await recordBlockedEvents({
+      tabId: openerTabId,
+      domain: openerStatus.domain,
+      countsByCategory: { popup: 1 }
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Serialize writes to storage so rapid block events never race
 let writeQueue = Promise.resolve();
 function enqueueStorageTask(fn) {
@@ -315,8 +436,36 @@ if (chrome.declarativeNetRequest.onRuleMatchedDebug) {
   });
 }
 
-// Reset per-tab counter on top-level navigation
+// Guard against popup/ad-redirect tabs that slip past in-page interceptors
+chrome.tabs.onCreated.addListener((tab) => {
+  if (!tab?.id || !tab.openerTabId) return;
+  const now = Date.now();
+  recentPopupCandidates.set(tab.id, { openerTabId: tab.openerTabId, createdAt: now });
+  for (const [id, info] of recentPopupCandidates.entries()) {
+    if (now - info.createdAt > 8000) {
+      recentPopupCandidates.delete(id);
+    }
+  }
+  const candidateUrl = tab.pendingUrl || tab.url || '';
+  if (candidateUrl) {
+    handlePotentialPopupTab(tab.id, candidateUrl, tab.openerTabId).catch(() => {});
+  }
+});
+
+// Reset per-tab counter on top-level navigation and catch delayed popup-tab redirects
 chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  const candidateUrl = changeInfo.url || tab?.pendingUrl || '';
+  const candidateInfo = recentPopupCandidates.get(tabId);
+  if (candidateInfo && candidateUrl) {
+    if (Date.now() - candidateInfo.createdAt <= 8000) {
+      handlePotentialPopupTab(tabId, candidateUrl, candidateInfo.openerTabId).then((closed) => {
+        if (closed) return;
+      }).catch(() => {});
+    } else {
+      recentPopupCandidates.delete(tabId);
+    }
+  }
+
   if (changeInfo.status === 'loading' && changeInfo.url) {
     enqueueStorageTask(async () => {
       const tabCounts = await getTabCounts();
@@ -330,6 +479,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
+  recentPopupCandidates.delete(tabId);
   enqueueStorageTask(async () => {
     const tabCounts = await getTabCounts();
     delete tabCounts[String(tabId)];
@@ -557,6 +707,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               globalEnabled: settings.globalEnabled,
               blockTrackers: settings.blockTrackers,
               blockPopups: settings.blockPopups,
+              blockRedirects: settings.blockRedirects,
               blockVideoAds: settings.blockVideoAds,
               blockBanners: settings.blockBanners,
               blockSponsored: settings.blockSponsored,
@@ -591,6 +742,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               typeof incoming.blockPopups === 'boolean'
                 ? incoming.blockPopups
                 : current.blockPopups,
+            blockRedirects:
+              typeof incoming.blockRedirects === 'boolean'
+                ? incoming.blockRedirects
+                : current.blockRedirects,
             blockVideoAds:
               typeof incoming.blockVideoAds === 'boolean'
                 ? incoming.blockVideoAds

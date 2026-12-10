@@ -1,5 +1,6 @@
 const toggleTrackers = document.getElementById('toggleTrackers');
 const togglePopups = document.getElementById('togglePopups');
+const toggleRedirects = document.getElementById('toggleRedirects');
 const toggleVideoAds = document.getElementById('toggleVideoAds');
 const toggleBanners = document.getElementById('toggleBanners');
 const toggleSponsored = document.getElementById('toggleSponsored');
@@ -111,6 +112,7 @@ async function updateCustomRuleValidation(lines) {
 function renderSettings(settings) {
   toggleTrackers.checked = Boolean(settings.blockTrackers);
   togglePopups.checked = Boolean(settings.blockPopups);
+  toggleRedirects.checked = Boolean(settings.blockRedirects);
   toggleVideoAds.checked = Boolean(settings.blockVideoAds);
   toggleBanners.checked = Boolean(settings.blockBanners);
   toggleSponsored.checked = Boolean(settings.blockSponsored);
@@ -143,6 +145,9 @@ toggleTrackers.addEventListener('change', () =>
 );
 togglePopups.addEventListener('change', () =>
   saveToggle('blockPopups', togglePopups.checked, 'Pop-up blocking')
+);
+toggleRedirects.addEventListener('change', () =>
+  saveToggle('blockRedirects', toggleRedirects.checked, 'Click-hijack & redirect protection')
 );
 toggleVideoAds.addEventListener('change', () =>
   saveToggle('blockVideoAds', toggleVideoAds.checked, 'Video ad blocking')

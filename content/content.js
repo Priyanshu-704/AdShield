@@ -118,7 +118,8 @@
           detail: {
             effectiveEnabled: Boolean(config?.effectiveEnabled),
             blockVideoAds: Boolean(config?.settings?.blockVideoAds),
-            blockPopups: Boolean(config?.settings?.blockPopups)
+            blockPopups: Boolean(config?.settings?.blockPopups),
+            blockRedirects: Boolean(config?.settings?.blockRedirects)
           }
         })
       );
