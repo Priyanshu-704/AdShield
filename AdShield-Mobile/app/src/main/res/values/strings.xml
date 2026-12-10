@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AdShield Mobile</string>
+    <string name="subtitle_tagline">System-Wide Local VPN Ad &amp; Tracker Blocker</string>
+    <string name="status_protected">Protected • All Apps Filtered</string>
+    <string name="status_paused">Protection Off • Tap Shield to Enable</string>
+    <string name="btn_enable_shield">Enable Protection</string>
+    <string name="btn_disable_shield">Pause Protection</string>
+    <string name="label_blocked_today">Blocked Today</string>
+    <string name="label_total_blocked">Total Blocked</string>
+    <string name="label_queries_inspected">DNS Queries</string>
+    <string name="label_active_rules">Active Domains</string>
+    <string name="label_upstream_dns">Upstream DNS Server</string>
+    <string name="label_block_mode">Blocked Response Mode</string>
+    <string name="label_boot_autostart">Start Protection on Boot</string>
+    <string name="btn_open_rules">DNS Logs &amp; Custom Rules</string>
+    <string name="btn_open_app_bypass">App Bypass (Exclude Apps)</string>
+    <string name="title_rules">Logs &amp; Custom Rules</string>
+    <string name="title_app_bypass">App Bypass</string>
+    <string name="hint_domain_input">Enter domain (e.g. ads.example.com)</string>
+    <string name="btn_add_block">Block Domain</string>
+    <string name="btn_add_allow">Allow Domain</string>
+    <string name="btn_clear_logs">Clear Logs</string>
+    <string name="label_recent_queries">Recent DNS Queries (Tap to Allow/Block)</string>
+    <string name="label_custom_rules">Custom Block &amp; Allow Lists</string>
+    <string name="label_bypass_info">Checked apps bypass AdShield VPN DNS filtering (useful for banking or UPI apps).</string>
+    <string name="note_native_apps">Note: Android OS always displays a system VPN key icon in the status bar while any local VPN is active (this is an OS security rule). Local VPN DNS blocks in-app ad networks, banners, and trackers without root; first-party video ads (e.g. native YouTube app) require viewing m.youtube.com in a browser.</string>
+    <string name="warning_strict_private_dns">Warning: Android Private DNS (%1$s) is active in Strict mode. Set Android Settings → Network → Private DNS to "Off" or "Automatic" so internet and ad-blocking work smoothly.</string>
+    <string name="notification_channel_name">AdShield VPN Protection</string>
+    <string name="notification_channel_desc">Shows active local VPN DNS filtering status</string>
+    <string name="notification_title">AdShield Mobile Active</string>
+    <string name="notification_text">Blocked %1$d today • %2$d domain rules active</string>
+    <string name="action_stop_protection">Stop</string>
+    <string name="vpn_permission_denied">VPN permission is required for system-wide protection.</string>
+    <string name="invalid_domain">Enter a valid domain like ads.example.com</string>
+</resources>
