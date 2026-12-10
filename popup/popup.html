@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdShield</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-shell">
+    <header class="popup-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="shieldGrad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#2563eb" />
+              </linearGradient>
+            </defs>
+            <path d="M18 2.5L31 7.5V17.2C31 25.1 25.4 31.4 18 33.8C10.6 31.4 5 25.1 5 17.2V7.5L18 2.5Z" fill="url(#shieldGrad)" />
+            <path d="M12.5 18.2L16.3 22L23.8 14.3" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-name">AdShield</h1>
+          <span class="brand-sub">YouTube &amp; Web Guard</span>
+        </div>
+      </div>
+
+      <label class="toggle" title="Toggle Global Protection">
+        <input type="checkbox" id="globalToggle" />
+        <span class="toggle-track">
+          <span class="toggle-thumb"></span>
+        </span>
+      </label>
+    </header>
+
+    <section class="status-card" id="statusCard">
+      <div class="status-top">
+        <span class="status-pill" id="statusBadge">
+          <span class="pulse-dot"></span>
+          <span id="statusText">Protected</span>
+        </span>
+        <span class="pause-timer" id="pauseTimer"></span>
+      </div>
+      <div class="site-domain" id="siteDomain">Loading...</div>
+      <div class="site-sub" id="siteSub">Checking active tab</div>
+    </section>
+
+    <section class="counters-grid">
+      <div class="counter-card primary">
+        <div class="counter-label">Blocked on Page</div>
+        <div class="counter-value" id="pageBlockedCount">0</div>
+      </div>
+      <div class="counter-card">
+        <div class="counter-label">Blocked Today</div>
+        <div class="counter-value" id="todayBlockedCount">0</div>
+      </div>
+      <div class="counter-card">
+        <div class="counter-label">Total Blocked</div>
+        <div class="counter-value" id="totalBlockedCount">0</div>
+      </div>
+    </section>
+
+    <section class="actions-stack">
+      <button type="button" class="action-btn" id="pauseBtn">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="10" cy="10" r="7.5" />
+          <path d="M8.2 7.2v5.6M11.8 7.2v5.6" stroke-linecap="round" />
+        </svg>
+        <span id="pauseBtnText">Pause Protection (30m)</span>
+      </button>
+
+      <button type="button" class="action-btn" id="whitelistBtn">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M10 2.5L16.5 5v4.8c0 4.1-2.8 7.2-6.5 8.5-3.7-1.3-6.5-4.4-6.5-8.5V5L10 2.5z" />
+          <path d="M7.3 10.2l1.8 1.8 3.6-3.7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span id="whitelistBtnText">Whitelist Website</span>
+      </button>
+    </section>
+
+    <footer class="popup-footer">
+      <button type="button" class="footer-btn primary-ghost" id="dashboardBtn">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="6" height="6" rx="1.5" />
+          <rect x="11" y="3" width="6" height="4" rx="1.5" />
+          <rect x="11" y="9" width="6" height="8" rx="1.5" />
+          <rect x="3" y="11" width="6" height="6" rx="1.5" />
+        </svg>
+        <span>Dashboard</span>
+      </button>
+      <button type="button" class="footer-btn" id="settingsBtn">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="10" cy="10" r="2.8" />
+          <path d="M10 2.6v1.7M10 15.7v1.7M4.8 4.8l1.2 1.2M14 14l1.2 1.2M2.6 10h1.7M15.7 10h1.7M4.8 15.2L6 14M14 6l1.2-1.2" stroke-linecap="round" />
+        </svg>
+        <span>Settings</span>
+      </button>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

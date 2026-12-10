@@ -1,0 +1,82 @@
+/* AdShield Cosmetic Filtering Stylesheet
+   Only applies when :root[data-adshield="active"] is set by content.js */
+
+:root[data-adshield="active"][data-adshield-banners="1"] ins.adsbygoogle,
+:root[data-adshield="active"][data-adshield-banners="1"] [id^="div-gpt-ad"],
+:root[data-adshield="active"][data-adshield-banners="1"] [id^="google_ads_iframe"],
+:root[data-adshield="active"][data-adshield-banners="1"] [data-google-query-id],
+:root[data-adshield="active"][data-adshield-banners="1"] [data-ad-slot],
+:root[data-adshield="active"][data-adshield-banners="1"] amp-ad,
+:root[data-adshield="active"][data-adshield-banners="1"] amp-sticky-ad,
+:root[data-adshield="active"][data-adshield-banners="1"] amp-embed[type="taboola"],
+:root[data-adshield="active"][data-adshield-banners="1"] amp-embed[type="outbrain"],
+:root[data-adshield="active"][data-adshield-banners="1"] iframe[src*="doubleclick.net"],
+:root[data-adshield="active"][data-adshield-banners="1"] iframe[src*="googlesyndication.com"],
+:root[data-adshield="active"][data-adshield-banners="1"] iframe[src*="adnxs.com"],
+:root[data-adshield="active"][data-adshield-banners="1"] iframe[src*="criteo."],
+:root[data-adshield="active"][data-adshield-banners="1"] iframe[src*="taboola.com"],
+:root[data-adshield="active"][data-adshield-banners="1"] iframe[src*="outbrain.com"] {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  pointer-events: none !important;
+}
+
+:root[data-adshield="active"][data-adshield-sponsored="1"] .OUTBRAIN,
+:root[data-adshield="active"][data-adshield-sponsored="1"] .taboola-widget,
+:root[data-adshield="active"][data-adshield-sponsored="1"] [id^="taboola-"],
+:root[data-adshield="active"][data-adshield-sponsored="1"] [data-widget-id^="OUTBRAIN"],
+:root[data-adshield="active"][data-adshield-sponsored="1"] [aria-label="Advertisement"],
+:root[data-adshield="active"][data-adshield-sponsored="1"] [aria-label="Sponsored"] {
+  display: none !important;
+}
+
+/* YouTube Cosmetic Filters */
+:root[data-adshield="active"][data-adshield-banners="1"] #masthead-ad,
+:root[data-adshield="active"][data-adshield-banners="1"] #player-ads,
+:root[data-adshield="active"][data-adshield-banners="1"] ytd-banner-promo-renderer,
+:root[data-adshield="active"][data-adshield-banners="1"] ytd-video-masthead-ad-v3-renderer,
+:root[data-adshield="active"][data-adshield-banners="1"] ytd-statement-banner-renderer,
+:root[data-adshield="active"][data-adshield-banners="1"] ytd-companion-slot-renderer,
+:root[data-adshield="active"][data-adshield-banners="1"] .ytd-mealbar-promo-renderer,
+:root[data-adshield="active"][data-adshield-banners="1"] .ytp-ad-overlay-container,
+:root[data-adshield="active"][data-adshield-banners="1"] .ytp-ad-text-overlay,
+:root[data-adshield="active"][data-adshield-banners="1"] .ytp-ad-image-overlay,
+:root[data-adshield="active"][data-adshield-banners="1"] ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-ads"],
+:root[data-adshield="active"][data-adshield-banners="1"] ytm-statement-banner-renderer,
+:root[data-adshield="active"][data-adshield-banners="1"] ytm-mealbar-promo-renderer,
+:root[data-adshield="active"][data-adshield-banners="1"] ytm-companion-ad-renderer {
+  display: none !important;
+}
+
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-ad-slot-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-in-feed-ad-layout-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-display-ad-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-promoted-sparkles-web-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-promoted-sparkles-text-search-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-compact-promoted-video-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-search-pyv-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-primetime-promo-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytm-promoted-sparkles-web-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytm-promoted-sparkles-text-search-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytm-promoted-video-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytm-ad-slot-renderer,
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytm-rich-item-renderer:has(ad-slot-renderer),
+:root[data-adshield="active"][data-adshield-sponsored="1"] ytm-video-with-context-renderer:has(ad-slot-renderer) {
+  display: none !important;
+}
+
+/* Twitch display ad banners */
+:root[data-adshield="active"][data-adshield-banners="1"] .stream-display-ad,
+:root[data-adshield="active"][data-adshield-banners="1"] [data-test-selector="ad-banner"],
+:root[data-adshield="active"][data-adshield-banners="1"] [data-a-target="stream-display-ad"] {
+  display: none !important;
+}
+
+/* Elements hidden dynamically by AdShield JS detectors */
+[data-adshield-hidden="true"] {
+  display: none !important;
+  visibility: hidden !important;
+}

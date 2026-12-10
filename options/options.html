@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdShield Settings &amp; Filters</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="optShieldGrad" x1="4" y1="3" x2="32" y2="33" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#2563eb" />
+              </linearGradient>
+            </defs>
+            <path d="M18 2.5L31 7.5V17.2C31 25.1 25.4 31.4 18 33.8C10.6 31.4 5 25.1 5 17.2V7.5L18 2.5Z" fill="url(#optShieldGrad)" />
+            <path d="M12.5 18.2L16.3 22L23.8 14.3" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AdShield Settings</h1>
+          <p class="brand-subtitle">Configure blocking engines, filter lists, and custom rules</p>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <a href="../dashboard/dashboard.html" class="nav-link">Dashboard</a>
+        <a href="options.html" class="nav-link active">Settings &amp; Filters</a>
+      </nav>
+    </header>
+
+    <main class="options-main">
+      <!-- Blocking Modules -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Protection Modules</h2>
+            <p class="panel-desc">Choose which categories of unwanted content AdShield blocks</p>
+          </div>
+        </div>
+
+        <div class="toggles-grid">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Block Trackers &amp; Analytics</div>
+              <div class="setting-desc">Stops third-party tracking scripts, telemetry beacons, and ad pixels.</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggleTrackers" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Block Pop-ups &amp; Redirects</div>
+              <div class="setting-desc">Neutralizes pop-unders, ad redirects, and unsolicited notification prompts.</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="togglePopups" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Block Video Ads</div>
+              <div class="setting-desc">Blocks pre-roll/mid-roll video ads on YouTube, Twitch, and streaming sites.</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggleVideoAds" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Block Banner Ads</div>
+              <div class="setting-desc">Blocks display ad networks, sticky banners, and third-party ad iframes.</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggleBanners" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Block Sponsored Content</div>
+              <div class="setting-desc">Hides promoted posts and sponsored widgets on YouTube, Instagram, Facebook, X, and news sites.</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggleSponsored" />
+              <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom Filter Rules & Filter Lists -->
+      <section class="two-col-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Custom Filter Rules</h2>
+              <p class="panel-desc">Add EasyList-style network rules or CSS cosmetic rules</p>
+            </div>
+            <span class="rule-badge" id="ruleSummaryBadge">0 active</span>
+          </div>
+
+          <div class="syntax-help">
+            <code>||ads.example.com^</code> block domain &bull;
+            <code>@@||trusted.com^</code> allow &bull;
+            <code>example.com##.promo-box</code> hide element
+          </div>
+
+          <textarea
+            id="customRulesInput"
+            class="rules-editor"
+            spellcheck="false"
+            placeholder="! Example custom rules&#10;||tracker.example.com^$third-party&#10;example.com##.sponsored-banner&#10;##.floating-ad-bar"
+          ></textarea>
+
+          <div class="validation-note" id="ruleValidationNote"></div>
+
+          <div class="panel-actions">
+            <button type="button" class="btn btn-primary" id="saveCustomRulesBtn">Save Custom Rules</button>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Filter Lists</h2>
+              <p class="panel-desc">Bundled Declarative Net Request rulesets</p>
+            </div>
+            <button type="button" class="btn btn-secondary" id="refreshListsBtn">Update Filter Lists</button>
+          </div>
+
+          <div class="filter-lists" id="filterListsContainer"></div>
+        </article>
+      </section>
+
+      <!-- Whitelist & Backup/Reset -->
+      <section class="two-col-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Whitelisted Websites</h2>
+              <p class="panel-desc">AdShield will not block ads or scripts on these domains</p>
+            </div>
+          </div>
+
+          <form class="add-domain-form" id="whitelistForm">
+            <input
+              type="text"
+              id="whitelistInput"
+              placeholder="e.g. trusted-site.org"
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary">Add</button>
+          </form>
+
+          <div class="whitelist-list" id="whitelistList"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Backup, Import &amp; Reset</h2>
+              <p class="panel-desc">Export or restore your whitelist, toggles, and custom rules locally</p>
+            </div>
+          </div>
+
+          <div class="backup-actions">
+            <button type="button" class="btn btn-secondary" id="exportBtn">Export Settings &amp; Whitelist (JSON)</button>
+            <label class="btn btn-secondary file-btn">
+              Import Settings &amp; Whitelist (JSON)
+              <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+            </label>
+          </div>
+
+          <div class="reset-box">
+            <div>
+              <div class="setting-title">Reset All Settings</div>
+              <div class="setting-desc">Restores default protection toggles, clears custom rules and whitelist.</div>
+            </div>
+            <button type="button" class="btn btn-danger" id="resetSettingsBtn">Reset to Defaults</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

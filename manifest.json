@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "AdShield – YouTube & Web Ad Blocker",
+  "short_name": "AdShield",
+  "version": "1.0.0",
+  "description": "Fast, privacy-first Manifest V3 ad blocker for YouTube and websites. Blocks video ads, banners, pop-ups, trackers, and sponsored widgets.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "AdShield",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestFeedback",
+    "storage",
+    "tabs",
+    "alarms"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ruleset_main",
+        "enabled": true,
+        "path": "rules/rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/page-interceptor.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "css": ["content/styles.css"],
+      "js": [
+        "content/generic-ads.js",
+        "content/youtube.js",
+        "content/content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
