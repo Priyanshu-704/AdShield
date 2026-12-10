@@ -79,7 +79,7 @@ function renderState(state) {
     pauseBtn.classList.add('active-state');
   } else {
     statusText.textContent = 'Protected';
-    siteSub.textContent = 'Blocking ads, trackers & pop-ups';
+    siteSub.textContent = 'Blocking ads, trackers & click redirects';
     pauseBtnText.textContent = 'Pause Protection (30m)';
     pauseBtn.classList.remove('active-state');
   }

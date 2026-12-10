@@ -50,10 +50,23 @@
     'popads.net',
     'popcash.net',
     'propellerads.com',
+    'monetag.com',
+    'alwingulla.com',
+    'propu.sh',
     'adsterra.com',
+    'topcreativeformat.com',
+    'highperformanceformat.com',
     'exoclick.com',
+    'realsrv.com',
+    'clickadu.com',
+    'hilltopads.net',
+    'adcash.com',
     'taboola.com',
-    'outbrain.com'
+    'outbrain.com',
+    'evadav.com',
+    'galaksion.com',
+    'admaven.com',
+    'ad-maven.com'
   ];
 
   function matchesHost(domain) {
@@ -187,7 +200,8 @@
     scanSubtree(root) {
       if (!root || !this.config?.effectiveEnabled) return;
 
-      const { blockBanners, blockSponsored, blockVideoAds, blockPopups } = this.config.settings;
+      const { blockBanners, blockSponsored, blockVideoAds, blockPopups, blockRedirects } =
+        this.config.settings;
 
       // 1. Standard banner selectors
       if (blockBanners) {
@@ -239,9 +253,12 @@
         );
       }
 
-      // 5. Intrusive high z-index ad overlays
+      // 5. Intrusive high z-index ad overlays & click-trap redirectors
       if (blockPopups) {
         this.scanIntrusiveOverlays(root);
+      }
+      if (blockPopups || blockRedirects) {
+        this.scanClickTrapsAndMetaRedirects(root);
       }
     }
 
@@ -372,6 +389,92 @@
           }
           ancestor = ancestor.parentElement;
           steps++;
+        }
+      }
+    }
+
+    scanClickTrapsAndMetaRedirects(root) {
+      // Remove third-party meta-refresh ad redirects
+      const metas =
+        root.tagName === 'META'
+          ? [root]
+          : Array.from(root.querySelectorAll?.('meta[http-equiv]') || []);
+      for (const meta of metas) {
+        if (this.processed.has(meta)) continue;
+        const equiv = (meta.getAttribute('http-equiv') || '').trim().toLowerCase();
+        if (equiv !== 'refresh') continue;
+        const content = meta.getAttribute('content') || '';
+        const match = content.match(/url\s*=\s*['"]?([^'";\s]+)/i);
+        if (!match?.[1]) continue;
+        try {
+          const targetUrl = new URL(match[1], location.href);
+          const targetLower = targetUrl.href.toLowerCase();
+          const isAuthOrPayment =
+            /\/(oauth|openid|saml|sso|login|signin|auth|checkout|payment|billing|verify|captcha)\b/i.test(
+              targetUrl.pathname
+            ) || targetLower.includes('redirect_uri=');
+          if (
+            !isAuthOrPayment &&
+            (targetUrl.protocol === 'http:' || targetUrl.protocol === 'https:') &&
+            targetUrl.hostname.toLowerCase() !== HOST &&
+            !targetUrl.hostname.toLowerCase().endsWith(`.${HOST}`)
+          ) {
+            this.processed.add(meta);
+            meta.remove();
+            this.onBlocked('popup', 1);
+          }
+        } catch {
+          // Ignore malformed meta refresh URLs
+        }
+      }
+
+      // Neutralize invisible full-screen or oversized empty click-trap <a> overlays
+      const anchors =
+        root.tagName === 'A' ? [root] : Array.from(root.querySelectorAll?.('a') || []);
+      const vw = window.innerWidth || document.documentElement?.clientWidth || 1024;
+      const vh = window.innerHeight || document.documentElement?.clientHeight || 768;
+
+      for (const anchor of anchors) {
+        if (this.processed.has(anchor)) continue;
+        const textLen = (anchor.textContent || '').trim().length;
+        if (textLen > 0 || anchor.querySelector('img, svg, video, canvas, button')) continue;
+
+        let style;
+        let rect;
+        try {
+          style = getComputedStyle(anchor);
+          rect = anchor.getBoundingClientRect();
+        } catch {
+          continue;
+        }
+
+        if (style.display === 'none' || style.pointerEvents === 'none') continue;
+        if (style.position !== 'fixed' && style.position !== 'absolute') continue;
+
+        const z = parseInt(style.zIndex, 10);
+        const coversViewport = rect.width >= vw * 0.4 && rect.height >= vh * 0.4;
+        const isHighZOverlay = Number.isFinite(z) && z >= 100 && rect.width >= 260 && rect.height >= 160;
+        if (!coversViewport && !isHighZOverlay) continue;
+
+        const opacity = parseFloat(style.opacity);
+        const transparentBg =
+          !style.backgroundColor ||
+          style.backgroundColor === 'transparent' ||
+          style.backgroundColor === 'rgba(0, 0, 0, 0)';
+        if ((Number.isFinite(opacity) && opacity <= 0.05) || (transparentBg && style.backgroundImage === 'none')) {
+          const href = anchor.getAttribute('href') || '';
+          let isExternal = !href || href === '#' || anchor.target === '_blank';
+          if (!isExternal) {
+            try {
+              const targetHost = new URL(href, location.href).hostname.toLowerCase();
+              isExternal = targetHost !== HOST && !targetHost.endsWith(`.${HOST}`);
+            } catch {
+              isExternal = true;
+            }
+          }
+          if (isExternal) {
+            this.hideElement(anchor, 'popup');
+          }
         }
       }
     }
