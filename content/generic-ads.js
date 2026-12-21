@@ -80,6 +80,8 @@
       this.observer = null;
       this.pendingNodes = new Set();
       this.rafScheduled = false;
+      this.rafId = null;
+      this.stopped = false;
       this.processed = new WeakSet();
       this.twitchSavedMute = null;
       this.twitchAdActive = false;
@@ -93,6 +95,7 @@
         this.stop();
         return;
       }
+      this.stopped = false;
 
       this.scanSubtree(document.documentElement);
       this.startObserver();
@@ -111,6 +114,7 @@
         return;
       }
 
+      this.stopped = false;
       this.processed = new WeakSet();
       this.scanSubtree(document.documentElement);
       this.startObserver();
@@ -121,6 +125,11 @@
     }
 
     stop() {
+      this.stopped = true;
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
       if (this.observer) {
         this.observer.disconnect();
         this.observer = null;
@@ -146,7 +155,7 @@
       if (!root) return;
 
       this.observer = new MutationObserver((mutations) => {
-        if (!this.config?.effectiveEnabled) return;
+        if (this.stopped || !this.config?.effectiveEnabled) return;
         for (const mutation of mutations) {
           if (mutation.type !== 'childList') continue;
           for (const node of mutation.addedNodes) {
@@ -157,7 +166,7 @@
         }
         if (this.pendingNodes.size > 0 && !this.rafScheduled) {
           this.rafScheduled = true;
-          requestAnimationFrame(() => this.flushPendingNodes());
+          this.rafId = requestAnimationFrame(() => this.flushPendingNodes());
         }
       });
 
@@ -166,7 +175,8 @@
 
     flushPendingNodes() {
       this.rafScheduled = false;
-      if (!this.config?.effectiveEnabled) {
+      this.rafId = null;
+      if (this.stopped || !this.config?.effectiveEnabled) {
         this.pendingNodes.clear();
         return;
       }
@@ -482,7 +492,7 @@
     startTwitchWatcher() {
       if (this.twitchTimer) return;
       this.twitchTimer = setInterval(() => {
-        if (!this.config?.effectiveEnabled || !this.config.settings.blockVideoAds) return;
+        if (this.stopped || !this.config?.effectiveEnabled || !this.config.settings.blockVideoAds) return;
         const adCountdown = document.querySelector(
           '[data-a-target="video-ad-countdown"], [data-a-target="video-ad-label"]'
         );

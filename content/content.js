@@ -18,6 +18,56 @@
   let currentConfig = null;
   let controller = null;
   let customStyleEl = null;
+  let contextInvalidated = false;
+
+  function isContextValid() {
+    if (contextInvalidated) return false;
+    try {
+      return Boolean(typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id);
+    } catch {
+      return false;
+    }
+  }
+
+  function handleContextInvalidated() {
+    if (contextInvalidated) return;
+    contextInvalidated = true;
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    pendingCounts.video = 0;
+    pendingCounts.banner = 0;
+    pendingCounts.popup = 0;
+    pendingCounts.sponsored = 0;
+    window.removeEventListener('adshield:blocked', onPageBlocked);
+    window.removeEventListener('pagehide', flushBlockedCounts, { capture: true });
+    if (controller && typeof controller.stop === 'function') {
+      controller.stop();
+    }
+  }
+
+  function safeSendMessage(message) {
+    if (!isContextValid()) {
+      handleContextInvalidated();
+      return Promise.resolve(undefined);
+    }
+    try {
+      const result = chrome.runtime.sendMessage(message);
+      if (result && typeof result.catch === 'function') {
+        return result.catch((err) => {
+          if (err?.message?.includes('Extension context invalidated')) {
+            handleContextInvalidated();
+          }
+          return undefined;
+        });
+      }
+      return Promise.resolve(result);
+    } catch {
+      handleContextInvalidated();
+      return Promise.resolve(undefined);
+    }
+  }
 
   function applyCustomCosmeticRules(config) {
     const selectors = config?.effectiveEnabled ? config.customCosmeticSelectors : null;
@@ -59,7 +109,14 @@
   }
 
   function flushBlockedCounts() {
-    flushTimer = null;
+    if (flushTimer) {
+      clearTimeout(flushTimer);
+      flushTimer = null;
+    }
+    if (!isContextValid()) {
+      handleContextInvalidated();
+      return;
+    }
     const total =
       pendingCounts.video +
       pendingCounts.banner +
@@ -76,12 +133,14 @@
     pendingCounts.popup = 0;
     pendingCounts.sponsored = 0;
 
-    chrome.runtime
-      .sendMessage({ type: 'REPORT_DOM_BLOCKS', payload })
-      .catch(() => {});
+    safeSendMessage({ type: 'REPORT_DOM_BLOCKS', payload });
   }
 
   function recordBlock(category, amount = 1) {
+    if (!isContextValid()) {
+      handleContextInvalidated();
+      return;
+    }
     const key = Object.prototype.hasOwnProperty.call(pendingCounts, category)
       ? category
       : 'banner';
@@ -148,35 +207,40 @@
   }
 
   // Listen for blocks reported from MAIN-world page-interceptor.js
-  window.addEventListener('adshield:blocked', (event) => {
-    if (!currentConfig?.effectiveEnabled) return;
+  function onPageBlocked(event) {
+    if (contextInvalidated || !currentConfig?.effectiveEnabled) return;
     const category = event?.detail?.category || 'popup';
     const count = Number(event?.detail?.count) || 1;
     recordBlock(category, count);
-  });
+  }
+  window.addEventListener('adshield:blocked', onPageBlocked);
 
   // Listen for live config updates from popup / dashboard / options
-  chrome.runtime.onMessage.addListener((message) => {
-    if (message?.type === 'CONFIG_UPDATED' && message.payload) {
-      applyConfig(message.payload);
+  if (isContextValid()) {
+    try {
+      chrome.runtime.onMessage.addListener((message) => {
+        if (contextInvalidated) return;
+        if (message?.type === 'CONFIG_UPDATED' && message.payload) {
+          applyConfig(message.payload);
+        }
+      });
+    } catch {
+      handleContextInvalidated();
+    }
+  }
+
+  // Initial config fetch
+  safeSendMessage({
+    type: 'GET_SITE_CONFIG',
+    payload: { url: location.href }
+  }).then((config) => {
+    if (config && !contextInvalidated) {
+      applyConfig(config);
     }
   });
 
-  // Initial config fetch
-  chrome.runtime
-    .sendMessage({
-      type: 'GET_SITE_CONFIG',
-      payload: { url: location.href }
-    })
-    .then((config) => {
-      if (config) {
-        applyConfig(config);
-      }
-    })
-    .catch(() => {
-      // Extension context may be reloading
-    });
-
   // Flush remaining counts cleanly before page unload
-  window.addEventListener('pagehide', flushBlockedCounts, { capture: true });
+  if (!contextInvalidated) {
+    window.addEventListener('pagehide', flushBlockedCounts, { capture: true });
+  }
 })();
