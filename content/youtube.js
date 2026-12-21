@@ -62,6 +62,9 @@
       this.observedPlayer = null;
       this.pendingNodes = new Set();
       this.rafScheduled = false;
+      this.rafId = null;
+      this.spaRefreshTimer = null;
+      this.stopped = false;
       this.processed = new WeakSet();
       this.adShowingActive = false;
       this.savedAudio = null;
@@ -76,6 +79,7 @@
         this.stop();
         return;
       }
+      this.stopped = false;
 
       window.addEventListener('yt-navigate-finish', this.boundSpaRefresh);
       window.addEventListener('yt-page-data-updated', this.boundSpaRefresh);
@@ -101,11 +105,20 @@
     }
 
     stop() {
+      this.stopped = true;
       window.removeEventListener('yt-navigate-finish', this.boundSpaRefresh);
       window.removeEventListener('yt-page-data-updated', this.boundSpaRefresh);
       window.removeEventListener('state-navigateend', this.boundSpaRefresh);
       window.removeEventListener('popstate', this.boundSpaRefresh);
 
+      if (this.spaRefreshTimer) {
+        clearTimeout(this.spaRefreshTimer);
+        this.spaRefreshTimer = null;
+      }
+      if (this.rafId !== null) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
       if (this.domObserver) {
         this.domObserver.disconnect();
         this.domObserver = null;
@@ -131,12 +144,16 @@
     }
 
     onSpaNavigate() {
-      if (!this.config?.effectiveEnabled) return;
+      if (this.stopped || !this.config?.effectiveEnabled) return;
       this.lastShortAdSkipped = null;
       this.attachPlayerMonitor();
       this.scanSubtree(document.documentElement);
-      setTimeout(() => {
-        if (this.config?.effectiveEnabled) {
+      if (this.spaRefreshTimer) {
+        clearTimeout(this.spaRefreshTimer);
+      }
+      this.spaRefreshTimer = setTimeout(() => {
+        this.spaRefreshTimer = null;
+        if (!this.stopped && this.config?.effectiveEnabled) {
           this.attachPlayerMonitor();
           this.scanSubtree(document.documentElement);
         }
@@ -149,7 +166,7 @@
       if (!root) return;
 
       this.domObserver = new MutationObserver((mutations) => {
-        if (!this.config?.effectiveEnabled) return;
+        if (this.stopped || !this.config?.effectiveEnabled) return;
         for (const mutation of mutations) {
           if (mutation.type !== 'childList') continue;
           for (const node of mutation.addedNodes) {
@@ -160,7 +177,7 @@
         }
         if (this.pendingNodes.size > 0 && !this.rafScheduled) {
           this.rafScheduled = true;
-          requestAnimationFrame(() => this.flushPending());
+          this.rafId = requestAnimationFrame(() => this.flushPending());
         }
       });
 
@@ -169,7 +186,8 @@
 
     flushPending() {
       this.rafScheduled = false;
-      if (!this.config?.effectiveEnabled) {
+      this.rafId = null;
+      if (this.stopped || !this.config?.effectiveEnabled) {
         this.pendingNodes.clear();
         return;
       }
@@ -283,6 +301,7 @@
     }
 
     handlePlayerState() {
+      if (this.stopped) return;
       if (!this.config?.effectiveEnabled || !this.config.settings.blockVideoAds) {
         this.restoreAudioAndPlayback();
         return;
